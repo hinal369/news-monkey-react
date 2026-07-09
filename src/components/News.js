@@ -5,6 +5,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import PropTypes from "prop-types";
 
 export class News extends Component {
+
   static defaultProps = {
     pageSize: 18,
     category: "general",
@@ -31,8 +32,9 @@ export class News extends Component {
 
   async updateNews(targetPage, mount = false) {
     const { pageSize, category } = this.props;
+    const apiKey = process.env.REACT_APP_NEWS_API_KEY;
 
-    const url = `https://newsapi.org/v2/everything?q=${category}&from=2026-07-08&to=2026-07-08&sortBy=popularity&apiKey=3f64cc75d34a435e8ce5babc148ecbee&page=${targetPage}&pageSize=${pageSize}`;
+    const url = `https://newsapi.org/v2/everything?q=${category}&from=2026-07-08&to=2026-07-08&sortBy=popularity&apiKey=${apiKey}&page=${targetPage}&pageSize=${pageSize}`;
 
     this.setState({ loading: true });
 
@@ -89,7 +91,8 @@ export class News extends Component {
   render() {
     return (
       <div className="container my-5">
-        <h1 className="text-center">NewsMonkey - Top Headlines</h1>
+        <h1 className="text-center" style={{ marginTop: "70px", marginBottom: "45px"}}
+   >NewsMonkey - Top Headlines</h1>
         {this.state.loading && <Spinner />}
         <InfiniteScroll
           dataLength={this.state.articles.length}
@@ -120,6 +123,7 @@ export class News extends Component {
                         imageUrl={article.urlToImage}
                         url={article.url}
                         publishedAt={article.publishedAt}
+                        source={article.source.name}
                       />
                     </div>
                   );

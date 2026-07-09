@@ -2,10 +2,13 @@ import React, { Component } from "react";
 
 export class NewsItem extends Component {
   render() {
-    let { title, description, imageUrl, url, publishedAt } = this.props;
+    let { title, description, imageUrl, url, publishedAt, source } = this.props;
     return (
       <div>
         <div className="card" style={{ width: "18rem" }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', position: 'absolute', right: 0}}>
+            <span className="badge rounded-pill bg-danger"> {source} </span>
+          </div>
           <img
             src={imageUrl}
             className="card-img-top"
