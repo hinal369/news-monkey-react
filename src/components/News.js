@@ -1,20 +1,20 @@
 import React, { Component } from "react";
 import NewsItem from "./NewsItem";
 import Spinner from "./Spinner";
-import PropTypes from 'prop-types'
+import PropTypes from "prop-types";
 
 export class News extends Component {
   
   static defaultProps = {
     pageSize: 18,
-    category: "/general"
-  }
+    category: "/general",
+  };
 
   static propTypes = {
     pageSize: PropTypes.number,
     category: PropTypes.string,
-  }
-  
+  };
+
   constructor() {
     super();
     this.state = {
@@ -26,7 +26,9 @@ export class News extends Component {
   }
 
   async updateNews(targetPage) {
-    const url = `https://newsapi.org/v2/everything?q=${this.props.category}&from=2026-07-08&to=2026-07-08&sortBy=popularity&apiKey=d79bdd7c1a634d9d8bedbc38d51ebb13&page=${targetPage}&pageSize=${this.props.pageSize}`;
+    const { pageSize, category } = this.props;
+
+    const url = `https://newsapi.org/v2/everything?q=${category}&from=2026-07-08&to=2026-07-08&sortBy=popularity&apiKey=3f64cc75d34a435e8ce5babc148ecbee&page=${targetPage}&pageSize=${pageSize}`;
 
     this.setState({ loading: true });
 
@@ -70,7 +72,7 @@ export class News extends Component {
     return (
       <div className="container my-5">
         <h1 className="text-center">NewsMonkey - Top Headlines</h1>
-        { this.state.loading && <Spinner />}
+        {this.state.loading && <Spinner />}
         <div className="row g-4">
           {!this.state.loading &&
             this.state.articles?.map((article) => {
@@ -88,6 +90,7 @@ export class News extends Component {
                     }
                     imageUrl={article.urlToImage}
                     url={article.url}
+                    publishedAt={article.publishedAt}
                   />
                 </div>
               );
