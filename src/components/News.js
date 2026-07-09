@@ -1,18 +1,22 @@
 import React, { Component } from "react";
 import NewsItem from "./NewsItem";
 import Spinner from "./Spinner";
+import InfiniteScroll from "react-infinite-scroll-component";
 import PropTypes from "prop-types";
 
 export class News extends Component {
-  
   static defaultProps = {
     pageSize: 18,
-    category: "/general",
+    category: "general",
   };
 
   static propTypes = {
     pageSize: PropTypes.number,
     category: PropTypes.string,
+  };
+
+  capitalize = (word) => {
+    return word.charAt(0).toUpperCase() + word.slice(1);
   };
 
   constructor() {
@@ -21,11 +25,11 @@ export class News extends Component {
       articles: [],
       loading: false,
       page: 1,
-      totalResults: 20,
+      totalResults: 0,
     };
   }
 
-  async updateNews(targetPage) {
+  async updateNews(targetPage, mount = false) {
     const { pageSize, category } = this.props;
 
     const url = `https://newsapi.org/v2/everything?q=${category}&from=2026-07-08&to=2026-07-08&sortBy=popularity&apiKey=3f64cc75d34a435e8ce5babc148ecbee&page=${targetPage}&pageSize=${pageSize}`;
@@ -36,14 +40,18 @@ export class News extends Component {
       let data = await fetch(url);
       let parsedData = await data.json();
 
+      console.log(parsedData.status);
+      
       // If NewsAPI denies access to pages beyond the free limit, it won't send articles
       if (parsedData.status === "error" || !parsedData.articles) {
+        console.log("Here");
+        
         this.setState({ loading: false });
         return;
       }
 
       this.setState({
-        articles: parsedData.articles,
+        articles: this.state.articles.concat(parsedData.articles),
         // If totalResults is huge but you're on a free plan, cap it at 100
         // so the calculation works perfectly.
         totalResults:
@@ -51,20 +59,30 @@ export class News extends Component {
         page: targetPage,
         loading: false,
       });
+
+      document.title = `${this.capitalize(category)} - NewsMonkey`;
     } catch (error) {
       console.error("Failed fetching news articles:", error);
       this.setState({ loading: false });
     }
   }
+
   async componentDidMount() {
     this.updateNews(this.state.page);
   }
 
-  handlePreviousClick = () => {
-    this.updateNews(this.state.page - 1);
-  };
+  // handlePreviousClick = () => {
+  //   this.updateNews(this.state.page - 1);
+  // };
 
-  handleNextClick = () => {
+  // handleNextClick = () => {
+  //   this.updateNews(this.state.page + 1);
+  // };
+
+  fetchMore = () => {
+    // this.setState({
+    //   page: this.state.page + 1
+    // })
     this.updateNews(this.state.page + 1);
   };
 
@@ -73,30 +91,44 @@ export class News extends Component {
       <div className="container my-5">
         <h1 className="text-center">NewsMonkey - Top Headlines</h1>
         {this.state.loading && <Spinner />}
-        <div className="row g-4">
-          {!this.state.loading &&
-            this.state.articles?.map((article) => {
-              return (
-                <div
-                  className="col-md-4 d-flex align-items-stretch"
-                  key={article.url}
-                >
-                  <NewsItem
-                    title={article?.title ? article?.title.slice(0, 45) : ""}
-                    description={
-                      article?.description
-                        ? article?.description.slice(0, 88)
-                        : ""
-                    }
-                    imageUrl={article.urlToImage}
-                    url={article.url}
-                    publishedAt={article.publishedAt}
-                  />
-                </div>
-              );
-            })}
-        </div>
-        <div className="container mt-3 d-flex justify-content-between">
+        <InfiniteScroll
+          dataLength={this.state.articles.length}
+          next={this.fetchMore}
+          hasMore={this.state.articles.length !== this.state.totalResults}
+          loader={this.state.loading && <Spinner />}
+          endMessage={<p style={{ textAlign: "center" }}>All items loaded.</p>}
+        >
+          <div className="container">
+            <div className="row g-4">
+              {
+                // !this.state.loading &&
+                this.state.articles?.map((article) => {
+                  return (
+                    <div
+                      className="col-md-4 d-flex align-items-stretch"
+                      key={article.url}
+                    >
+                      <NewsItem
+                        title={
+                          article?.title ? article?.title.slice(0, 45) : ""
+                        }
+                        description={
+                          article?.description
+                            ? article?.description.slice(0, 88)
+                            : ""
+                        }
+                        imageUrl={article.urlToImage}
+                        url={article.url}
+                        publishedAt={article.publishedAt}
+                      />
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </div>
+        </InfiniteScroll>
+        {/* <div className="container mt-3 d-flex justify-content-between">
           <button
             disabled={this.state.page <= 1 || this.state.loading}
             type="button"
@@ -117,7 +149,7 @@ export class News extends Component {
           >
             Next
           </button>
-        </div>
+        </div> */}
       </div>
     );
   }
